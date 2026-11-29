@@ -13,6 +13,11 @@ internal static class X11Native
     public const int Expose = 12;
     public const int DestroyNotify = 17;
     public const int ConfigureNotify = 22;
+    public const int ReparentNotify = 21;
+    public const int UnmapNotify = 18;
+    public const long SubstructureNotifyMask = 1L << 19;
+    public const long SubstructureRedirectMask = 1L << 20;
+    public const long NoEventMask = 0;
 
     public const long ButtonPressMask = 1L << 2;
     public const long ExposureMask = 1L << 15;
@@ -38,6 +43,9 @@ internal static class X11Native
 
     [DllImport(X11)]
     public static extern nuint XRootWindow(IntPtr display, int screen);
+
+    [DllImport(X11)]
+    public static extern nuint XDefaultRootWindow(IntPtr display);
 
     [DllImport(X11)]
     public static extern nuint XInternAtom(IntPtr display, [MarshalAs(UnmanagedType.LPStr)] string name, [MarshalAs(UnmanagedType.Bool)] bool onlyIfExists);

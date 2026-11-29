@@ -83,7 +83,7 @@ public sealed class TrayController : IDisposable
         if (TrayPolicy.ShouldHideInsteadOfClose(e.CloseReason, _exiting))
         {
             e.Cancel = true;
-            _window.Hide();
+            HideWindow();
         }
     }
 
@@ -95,12 +95,24 @@ public sealed class TrayController : IDisposable
         }
 
         // 状態変更の通知の最中にウィンドウを操作しないよう、少し後で行う。
-        // 非表示にする前に通常状態へ戻しておき、再表示時に最小化のままにならないようにする。
-        Dispatcher.UIThread.Post(() =>
+        // ここで通常状態へ戻すと、ウィンドウマネージャ(Xfce の xfwm4 など)が隠した後に「元に戻す」を実行して
+        // 再表示してしまうため、隠すだけにする。通常状態へは、再表示するときに戻す(OnShow)。
+        Dispatcher.UIThread.Post(HideWindow);
+    }
+
+    /// <summary>
+    /// ウィンドウを隠す。Linux(X11)では、ウィンドウマネージャに「引っ込めた」ことも伝える
+    /// (Enlightenment は、これが無いと中身の無い枠を画面に残す)。
+    /// </summary>
+    private void HideWindow()
+    {
+        _window.Hide();
+        if (OperatingSystem.IsLinux()
+            && _window.TryGetPlatformHandle() is { HandleDescriptor: "XID" } handle)
         {
-            _window.WindowState = WindowState.Normal;
-            _window.Hide();
-        });
+            // Avalonia 側の非表示の要求が X サーバーへ送られてから通知する。
+            DispatcherTimer.RunOnce(() => X11.X11Withdraw.Notify(handle.Handle), TimeSpan.FromMilliseconds(50));
+        }
     }
 
     private void OnShow(object? sender, EventArgs e) => Dispatcher.UIThread.Post(() =>
@@ -110,7 +122,7 @@ public sealed class TrayController : IDisposable
         _window.Activate();
     });
 
-    private void OnMinimize(object? sender, EventArgs e) => Dispatcher.UIThread.Post(_window.Hide);
+    private void OnMinimize(object? sender, EventArgs e) => Dispatcher.UIThread.Post(HideWindow);
 
     private void OnExit(object? sender, EventArgs e) => Dispatcher.UIThread.Post(() =>
     {

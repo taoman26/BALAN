@@ -19,6 +19,8 @@
     <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.8" />
     <PackageReference Include="Avalonia.ReactiveUI" Version="11.3.8" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.8" />
+    <!-- Linux のトレイ(StatusNotifierItem / DBusMenu)を DBus で公開するため。0.21.3 は既知の脆弱性(GHSA-xrw6-gwf8-vvr9)の修正版。 -->
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.21.3" />
   </ItemGroup>
 
 </Project>

@@ -9,8 +9,9 @@ using BALAN.UI.ViewModels;
 namespace BALAN.UI.Tray;
 
 /// <summary>
-/// Avalonia 標準のトレイ。Windows ではそのまま、Linux では DBus の StatusNotifierItem 方式
-/// (KDE、GNOME の AppIndicator 拡張、SNI 対応パネルなど)で表示される。
+/// Avalonia 標準のトレイ(Windows で使う)。
+/// Linux では使わない: Avalonia の StatusNotifierItem 実装は Status やメニューのルート項目が仕様どおりでなく、
+/// Enlightenment などで表示されないため、Linux では <see cref="SniTrayBackend"/>(自前の実装)を使う。
 /// </summary>
 public sealed class AvaloniaTrayBackend : ITrayBackend
 {

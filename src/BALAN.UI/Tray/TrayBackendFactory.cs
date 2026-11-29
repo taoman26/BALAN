@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using Avalonia;
 using BALAN.Core.Abstractions;
 using BALAN.UI.Tray.X11;
@@ -9,7 +8,7 @@ namespace BALAN.UI.Tray;
 /// <summary>
 /// 実行環境で使えるトレイ方式を選ぶ。
 /// Windows: Avalonia 標準。
-/// Linux: XEmbed(Xfce・Enlightenment など従来型)→ StatusNotifierItem(KDE・GNOME の拡張など)の順に試し、
+/// Linux: XEmbed(Xfce など従来型)→ StatusNotifierItem(KDE・GNOME の拡張・Enlightenment など。BALAN 自前の実装)の順に試し、
 /// どちらも使えなければ null(その場合は、ウィンドウを隠すと戻れなくなるので、トレイ常駐は行わない)。
 /// 環境変数 <c>BALAN_TRAY</c> で方式を指定できる(<c>xembed</c> / <c>sni</c> / <c>none</c>)。
 /// </summary>
@@ -33,7 +32,7 @@ public static class TrayBackendFactory
 
             if (forced is null or "" or "xembed")
             {
-                var xembed = X11TrayBackend.TryCreate(viewModel);
+                var xembed = X11TrayBackend.TryCreate(viewModel, log);
                 if (xembed is not null)
                 {
                     return xembed;
@@ -42,9 +41,10 @@ public static class TrayBackendFactory
 
             if (forced is null or "" or "sni")
             {
-                if (forced == "sni" || StatusNotifierWatcherExists())
+                var sni = SniTrayBackend.TryCreate(viewModel, log);
+                if (sni is not null)
                 {
-                    return new AvaloniaTrayBackend(application, viewModel);
+                    return sni;
                 }
             }
 
@@ -55,41 +55,6 @@ public static class TrayBackendFactory
         {
             log.Info($"System tray unavailable: {ex.Message}");
             return null;
-        }
-    }
-
-    /// <summary>DBus のセッションバスに StatusNotifierWatcher(SNI の受け口)があるか。調べられなければ、あるものとみなす。</summary>
-    private static bool StatusNotifierWatcherExists()
-    {
-        try
-        {
-            var info = new ProcessStartInfo("dbus-send",
-                "--session --print-reply --dest=org.freedesktop.DBus /org/freedesktop/DBus " +
-                "org.freedesktop.DBus.NameHasOwner string:org.kde.StatusNotifierWatcher")
-            {
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-            };
-            using var process = Process.Start(info);
-            if (process is null)
-            {
-                return true;
-            }
-
-            var output = process.StandardOutput.ReadToEnd();
-            if (!process.WaitForExit(3000))
-            {
-                process.Kill();
-                return true;
-            }
-
-            return process.ExitCode != 0 || output.Contains("boolean true", StringComparison.Ordinal);
-        }
-        catch (Exception)
-        {
-            return true; // dbus-send が無いなど。判定できないので従来どおり SNI を試す。
         }
     }
 }
