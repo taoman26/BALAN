@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
+using BALAN.Core.Abstractions;
 using BALAN.Core.Domain;
 using BALAN.UI.Tray.X11;
 using BALAN.UI.ViewModels;
@@ -10,7 +11,7 @@ using BALAN.UI.ViewModels;
 namespace BALAN.UI.Tray;
 
 /// <summary>
-/// XEmbed 方式のトレイ(Xfce の通知領域、Enlightenment の Systray など従来型)に表示する。
+/// XEmbed 方式のトレイ(Xfce の通知領域、KDE(X11)など従来型)に表示する。
 /// 左クリックでウィンドウ表示、右クリックでメニュー(<see cref="TrayMenuWindow"/>)。ツールチップは非対応。
 /// </summary>
 public sealed class X11TrayBackend : ITrayBackend
@@ -25,11 +26,12 @@ public sealed class X11TrayBackend : ITrayBackend
     public string Name => "XEmbed";
 
     /// <summary>トレイへの登録に成功すれば作成して返す。トレイ管理者が無い等で使えなければ null。</summary>
-    public static X11TrayBackend? TryCreate(MainViewModel viewModel)
+    public static X11TrayBackend? TryCreate(MainViewModel viewModel, IAppLog log)
     {
         try
         {
             var backend = new X11TrayBackend(viewModel);
+            backend._tray.Diagnostic += (_, message) => log.Info(message);
             backend._tray.LeftClicked += (_, _) =>
                 Dispatcher.UIThread.Post(() => viewModel.ShowWindowCommand.Execute().Subscribe());
             backend._tray.MenuRequested += (_, p) =>

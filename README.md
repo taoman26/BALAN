@@ -63,7 +63,7 @@ sudo modprobe uinput
 
 その後は Windows と同じ(Connect → SYNC ボタン)。
 
-**注意:** ボードが他の端末(Windows など)とペアリングされていると、接続できません。その場合は、先に相手側でペアリングを解除してください(KUNAI と同じ挙動です)。権限が無いときは、フッターに設定手順つきのエラーが出る。トレイは環境に合わせて XEmbed(Xfce など)→ StatusNotifierItem(KDE・GNOME の拡張など)の順に自動選択し、どちらも無ければ常駐しない(閉じるボタンで終了)。`BALAN_TRAY=xembed|sni|none` で指定できる。
+**注意:** ボードが他の端末(Windows など)とペアリングされていると、接続できません。その場合は、先に相手側でペアリングを解除してください(KUNAI と同じ挙動です)。権限が無いときは、フッターに設定手順つきのエラーが出る。トレイは環境に合わせて XEmbed(Xfce など)→ StatusNotifierItem(KDE・GNOME の拡張・Enlightenment など。BALAN 自前の実装で、メニューはトレイ側が表示する)の順に自動選択し、どちらも無ければ常駐しない(閉じるボタンで終了)。`BALAN_TRAY=xembed|sni|none` で指定できる。選ばれた方式と経過はログ(`~/.config/BALAN/balan.log`)に `XEmbed: ...` / `SNI: ...` / `System tray: ...` と記録される。Xfce でアイコンが出ないときは、パネルに「通知領域(Status Tray Plugin)」があるか、その設定で「balan」が非表示になっていないかを確認する。Enlightenment 0.25 のトレイは SNI 方式のみで、シェルフに「Systray」ガジェットが必要。なお Enlightenment では、ウィンドウの最小化はトレイに隠れず通常の最小化になる(Enlightenment が最小化をアプリに伝えないため)。トレイに隠すときは、閉じるボタンか画面の「Minimize to tray」を使う。
 
 ## 開発
 
